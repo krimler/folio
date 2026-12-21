@@ -101,6 +101,7 @@ export async function readPDF(bytes, paper, move) {
       for (const chunk of segments(lines, n, chunks.at(-1)?.section)) {
         const index = chunks.length
         chunk.sheet = sheet
+        chunk.location = 'Page ' + n
         for (const run of chunk.runs) {
           const mark = document.createElement('button')
           mark.className = 'mark'

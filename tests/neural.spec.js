@@ -126,7 +126,7 @@ test('optional Architect C speaks PDF text on this Mac', async ({
   expect((await wav.body()).subarray(0, 4).toString()).toBe('RIFF')
   await expect(page.locator('#seek')).toHaveValue('1', { timeout: 30000 })
   await page.locator('#finish').click()
-  await page.getByText('Delete PDF', { exact: true }).click()
+  await page.getByText('Remove file', { exact: true }).click()
   await expect(page.locator('#paper')).toBeEmpty()
 })
 test('Voice Lab narrators preserve position and synthesize fresh text', async ({

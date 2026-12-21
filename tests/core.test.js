@@ -21,7 +21,7 @@ test('speech chunks preserve long prose', () => {
   assert.ok(result.every((r) => r.text.length <= 190))
 })
 test('exports preserve the user’s words and location', () => {
-  const notes = [{ text: 'Why?', page: 2, section: 'Routing' }]
+  const notes = [{ text: 'Why?', location: 'Page 2', section: 'Routing' }]
   assert.equal(
     formatNotes('Paper', notes, true),
     '# Paper\n\n## Page 2 — Routing\n\nWhy?\n',

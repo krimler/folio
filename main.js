@@ -73,7 +73,7 @@ $('commands').onclick = $('help').onclick
 $('privacy').onclick = () =>
   popup(
     'Your privacy',
-    'PDFs and notes stay on this device. Voice Lab narrators send short passages to a local helper on this Mac. Download notes before reloading or closing. Removing a PDF clears its text and leaves your original file alone.\n\nNeural narration runs locally. You can also choose an installed device voice. If local dictation is unavailable, you can choose whether to use your browser’s speech service. Folio never saves microphone recordings.',
+    'Files and notes stay on this device. Voice Lab narrators send short passages to a local helper on this Mac. Download notes before reloading or closing. Removing a file clears its text and leaves your original file alone.\n\nNeural narration runs locally. You can also choose an installed device voice. If local dictation is unavailable, you can choose whether to use your browser’s speech service. Folio never saves microphone recordings.',
   )
 
 let chunks = [],
@@ -283,9 +283,8 @@ function play() {
 }
 function move(index, restart = true) {
   position = Math.min(chunks.length - 1, Math.max(index, 0))
-  const page = chunks[position].page
   $('seek').value = position
-  $('page').textContent = 'Page ' + page
+  $('page').textContent = chunks[position].location
   highlight(0)
   if (playing && restart) play()
 }
@@ -318,19 +317,19 @@ function finish() {
   if (dialog.open) dialog.close()
   if (hands)
     speak(
-      'Reading finished. Would you like to remove this PDF from the session?',
+      'Reading finished. Would you like to remove this file from the session?',
       pause,
     )
   popup(
     'Finish reading?',
-    'Remove this PDF from the session? Your original file and your notes will be kept.',
+    'Remove this file from the session? Your original file and your notes will be kept.',
     {
       'Read again': () => {
         move(0)
         play()
       },
-      'Keep PDF': pause,
-      'Delete PDF': remove,
+      'Keep file': pause,
+      'Remove file': remove,
     },
   )
 }
@@ -351,14 +350,18 @@ function remove() {
   $('notes').hidden = !notes.length
   show('')
 }
-async function openPDF(file) {
+async function openFile(file) {
   if ($('choose').disabled) return
   pause()
   $('choose').disabled = $('sample').disabled = true
-  show('Opening PDF…')
+  show('Opening file…')
   try {
-    const { readPDF } = await import('./pdf')
-    session = await readPDF(await file.arrayBuffer(), $('paper'), move)
+    const type = file.name?.split('.').pop().toLowerCase() ?? 'pdf'
+    const read =
+      type === 'pdf'
+        ? (await import('./pdf')).readPDF
+        : (await import('./document')).readDocument
+    session = await read(await file.arrayBuffer(), $('paper'), move, type)
     chunks = session.chunks
     title = file.name || 'The Journey of a Packet'
     $('title').textContent = title
@@ -373,7 +376,7 @@ async function openPDF(file) {
     show(
       e.message.startsWith('No readable')
         ? e.message
-        : 'Unable to open this PDF. Choose an unlocked PDF with selectable text.',
+        : 'Unable to open this file. Choose an unlocked document with readable text.',
     )
   } finally {
     $('choose').disabled = $('sample').disabled = false
@@ -390,11 +393,11 @@ function load(file) {
         'Clear notes and open': () => {
           notes = []
           renderNotes()
-          openPDF(file)
+          openFile(file)
         },
       },
     )
-  else openPDF(file)
+  else openFile(file)
 }
 $('choose').onclick = () => $('file').click()
 $('file').onchange = (e) => {
@@ -426,8 +429,7 @@ function renderNotes() {
   for (const note of notes) {
     const p = document.createElement('p')
     const b = document.createElement('b')
-    b.textContent =
-      'Page ' + note.page + (note.section ? ' — ' + note.section : '')
+    b.textContent = note.location + (note.section ? ' — ' + note.section : '')
     p.append(b, note.text)
     $('entries').append(p)
   }
@@ -439,7 +441,7 @@ function download(ext) {
       type: 'text/plain;charset=utf-8',
     }),
   )
-  a.download = title.replace(/\.pdf$/i, '') + ' notes.' + ext
+  a.download = title.replace(/\.[^.]+$/, '') + ' notes.' + ext
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
@@ -575,21 +577,17 @@ function takeNote() {
   const resume = playing
   pause()
   requestMic((ok) => {
-    const { page, section } = chunks[position]
-    popup(
-      'Take a note',
-      'Page ' + page + (section ? ' — ' + section : '') + '\n',
-      {
-        Cancel: () => {},
-        'Save note': () => {
-          const text = draft.value.trim().replace(/[ \t]+/g, ' ')
-          if (text) {
-            notes.push({ page, section, text })
-            renderNotes()
-          }
-        },
+    const { location, section } = chunks[position]
+    popup('Take a note', location + (section ? ' — ' + section : '') + '\n', {
+      Cancel: () => {},
+      'Save note': () => {
+        const text = draft.value.trim().replace(/[ \t]+/g, ' ')
+        if (text) {
+          notes.push({ location, section, text })
+          renderNotes()
+        }
       },
-    )
+    })
     draft = document.createElement('textarea')
     draft.placeholder = ok
       ? 'Speak or type, then say “done” or save…'

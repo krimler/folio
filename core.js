@@ -78,8 +78,7 @@ export function formatNotes(title, notes, md = false) {
       .map(
         (n) =>
           (md ? '## ' : '') +
-          'Page ' +
-          n.page +
+          n.location +
           (n.section ? ' — ' + n.section : '') +
           '\n\n' +
           n.text,

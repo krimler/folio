@@ -2,9 +2,11 @@
 
 [Open Folio](https://krimler.github.io/folio/)
 
-Folio reads a PDF aloud and highlights the current line on the original page. Click a sentence to start there.
+Open a PDF, Word document (.docx), PowerPoint deck (.pptx), EPUB, plain text file or Markdown file. Click a sentence to start listening there.
 
-To dictate a note, turn on **Hands-free**, say “take a note,” then speak. Say “done” on its own to save the note and resume reading. Each note includes the page number and, when available, the section heading. You can also type.
+PDFs keep their original pages. Folio highlights the current sentence in other formats. Word documents and books reflow. Slides use available text and image positions on larger screens and stack on phones. Complex layouts, charts, animations and exact typography may be lost. Use an unlocked file with selectable text.
+
+To dictate a note, turn on **Hands-free**, say “take a note,” then speak. Say “done” on its own to save the note and resume reading. Each note includes a page, slide, chapter or paragraph number and any detected heading. You can also type.
 
 ## Run locally
 
@@ -21,7 +23,7 @@ The first run downloads a 325 MB speech model and generates six voice previews. 
 
 ## Privacy
 
-The PDF stays on your device. The six built-in voices run in the browser. The optional Voice Lab helper processes short passages on the same machine and requires a separate local installation.
+The file stays on your device. The six built-in voices run in the browser. The optional Voice Lab helper processes short passages on the same machine and requires a separate local installation.
 
 Dictation uses on-device recognition when available. Folio asks before using a browser speech service that may send audio off-device.
 

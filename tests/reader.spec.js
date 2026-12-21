@@ -1,3 +1,4 @@
+import { zipSync, strToU8 } from 'fflate'
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 test.beforeEach(async ({ page }) => {
@@ -70,7 +71,7 @@ test('real file, narration, consent, dictation, keep, delete and export', async 
   )
   await click('export')
   const download = page.waitForEvent('download')
-  await page.getByText('Markdown').click()
+  await page.getByRole('button', { name: 'Markdown' }).click()
   expect(await readFile(await (await download).path(), 'utf8')).toContain(
     '## Page 1 — The Journey of a Packet',
   )
@@ -177,3 +178,79 @@ test('paper fills desktop and mobile without controls covering it', async ({
     await page.keyboard.press('Escape')
   }
 })
+
+function pack(entries) {
+  return Buffer.from(
+    zipSync(
+      Object.fromEntries(
+        Object.entries(entries).map(([path, text]) => [path, strToU8(text)]),
+      ),
+    ),
+  )
+}
+const slide = (text) => '<sld><sp><p><t>' + text + '</t></p></sp></sld>'
+const formats = {
+  txt: Buffer.from('Start\nRead this.'),
+  md: Buffer.from(
+    '# Start\n\nRead **this**.\n\n<img src="https://example.org/private">',
+  ),
+  docx: pack({
+    'word/document.xml':
+      '<w:document xmlns:w="urn:w"><w:body><w:p><w:pStyle w:val="Heading1"/><w:r><w:t>Start</w:t></w:r></w:p><w:p><w:r><w:t>Read </w:t></w:r><w:r><w:t>this.</w:t></w:r></w:p></w:body></w:document>',
+  }),
+  pptx: pack({
+    'ppt/presentation.xml':
+      '<deck xmlns:r="urn:r"><sldId r:id="b"/><sldId r:id="a"/></deck>',
+    'ppt/_rels/presentation.xml.rels':
+      '<Relationships><Relationship Id="a" Target="slides/slide1.xml"/><Relationship Id="b" Target="slides/slide2.xml"/></Relationships>',
+    'ppt/slides/slide1.xml': slide('Read this.'),
+    'ppt/slides/slide2.xml': slide('Start'),
+  }),
+  epub: pack({
+    'META-INF/container.xml':
+      '<container><rootfile full-path="book/content.opf"/></container>',
+    'book/content.opf':
+      '<package><item id="a" href="a.xhtml"/><item id="b" href="b.xhtml"/><spine><itemref idref="b"/><itemref idref="a"/></spine></package>',
+    'book/b.xhtml':
+      '<html><body><h1>Start</h1><script>throw Error()</script><img src="https://example.org/private"/></body></html>',
+    'book/a.xhtml': '<html><body><p>Read <em>this.</em></p></body></html>',
+  }),
+}
+for (const [ext, buffer] of Object.entries(formats)) {
+  test(
+    ext + ' reads in order, highlights, anchors notes and asks before removal',
+    async ({ page }) => {
+      const external = []
+      page.on('request', (r) => {
+        if (r.url().includes('example.org')) external.push(r.url())
+      })
+      await page
+        .locator('#file')
+        .setInputFiles({
+          name: 'test.' + ext,
+          mimeType: 'application/octet-stream',
+          buffer,
+        })
+      await expect(page.locator('.current')).toHaveText('Start')
+      await page.getByText('Read this.', { exact: true }).click()
+      await expect(page.locator('.sheet.active .current')).toHaveText(
+        'Read this.',
+      )
+      const where =
+        ({ pptx: 'Slide', epub: 'Chapter' }[ext] || 'Paragraph') + ' 2'
+      await expect(page.locator('#page')).toHaveText(where)
+      await page.locator('#play').click()
+      expect(await page.evaluate(() => spoken.text)).toEqual('Read this.')
+      await page.locator('#note').click()
+      await page.getByText('Use keyboard').click()
+      await page.locator('textarea').fill('Remember')
+      await page.getByText('Save note').click()
+      await page.locator('#finish').click()
+      await expect(page.locator('#paper')).not.toBeEmpty()
+      await page.getByText('Remove file', { exact: true }).click()
+      await expect(page.locator('#paper')).toBeEmpty()
+      await expect(page.locator('#entries')).toContainText(where)
+      expect(external).toEqual([])
+    },
+  )
+}
