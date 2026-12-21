@@ -13,6 +13,8 @@ npm ci
 npm run dev
 ```
 
+On Linux, use `ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm ci` to skip the optional GPU download.
+
 The first run downloads a 325 MB speech model and generates six voice previews. Open the local address printed in the terminal and try the sample PDF. Scans need OCR first. Papers with multiple columns or equations can read out of order.
 
 ## Privacy
