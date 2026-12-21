@@ -1,0 +1,15 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.DS_Store
+public/speech/
+.env
+.env.*
+__pycache__/
+.venv/
+*.wav
+*.onnx
+*.safetensors
+*.pdf
+!public/sample.pdf

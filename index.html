@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Folio — PDF reader</title>
+  </head>
+  <body>
+    <header>
+      <strong><i data-lucide="audio-lines"></i>Folio</strong>
+      <nav>
+        <button id="help"><i data-lucide="mic"></i>Voice commands</button
+        ><button id="privacy" aria-label="Privacy">
+          <i data-lucide="shield-check"></i>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section id="home">
+        <div id="drop">
+          <div class="sky"></div>
+          <div class="intro">
+            <h1>Listen to your PDF</h1>
+            <p>Drop a PDF here or choose a file to start listening.</p>
+            <button class="primary" id="choose">
+              <i data-lucide="upload"></i>Choose PDF
+            </button>
+            <input type="file" id="file" accept=".pdf,application/pdf" hidden />
+            <button id="sample">Try a sample PDF</button>
+          </div>
+        </div>
+      </section>
+      <section id="reader" hidden>
+        <article id="paper" aria-label="Document"></article>
+        <div id="bar" class="row">
+          <b id="title"></b>
+          <span id="page"></span>
+          <div class="controls">
+            <button id="back" aria-label="Previous sentence">
+              <i data-lucide="skip-back"></i>
+            </button>
+            <button class="primary" id="play" aria-label="Play"></button>
+            <button id="next" aria-label="Next sentence">
+              <i data-lucide="skip-forward"></i>
+            </button>
+          </div>
+          <input type="range" id="seek" min="0" aria-label="Reading position" />
+          <button
+            id="listen"
+            title="Hands-free"
+            aria-label="Hands-free"
+            aria-pressed="false"
+          >
+            <i data-lucide="mic"></i>
+          </button>
+          <button id="note" title="Take a note" aria-label="Take a note">
+            <i data-lucide="square-pen"></i><span>Take a note</span>
+          </button>
+          <button
+            id="more"
+            popovertarget="tools"
+            title="Notes and settings"
+            aria-label="Notes and settings"
+          >
+            <i data-lucide="sliders-horizontal"></i
+            ><span>Notes &amp; settings</span>
+          </button>
+          <button
+            id="finish"
+            title="Finish reading"
+            aria-label="Finish reading"
+          >
+            <i data-lucide="x"></i><span>Finish</span>
+          </button>
+        </div>
+      </section>
+      <section id="tools">
+        <div id="settings" class="row">
+          <button id="voice">
+            <span class="orb"></span
+            ><span
+              ><small id="voiceType">Neural narrator</small
+              ><b id="persona">The Visionary</b></span
+            ><i data-lucide="chevron-down"></i>
+          </button>
+          <button id="preview" aria-label="Preview voice">
+            <i data-lucide="volume-2"></i>
+          </button>
+          <div id="voiceGroup">
+            <button data-group="0">Men</button>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="1"
+              value="1"
+              id="gender"
+              aria-label="Narrator group"
+              aria-valuetext="Women"
+            />
+            <button data-group="1">Women</button>
+          </div>
+          <label
+            ><i data-lucide="gauge"></i
+            ><select id="speed" aria-label="Reading speed"></select
+            ><i data-lucide="chevron-down"></i
+          ></label>
+        </div>
+        <section id="notes" hidden>
+          <div class="row">
+            <h2>Notes</h2>
+            <button id="export">Export</button>
+          </div>
+          <b id="printTitle"></b>
+          <div id="entries"></div>
+        </section>
+        <button id="commands">Voice commands</button>
+      </section>
+      <p id="status" role="status"></p>
+      <div id="lock">
+        <i data-lucide="lock-keyhole"></i>Your PDF stays on this device
+      </div>
+    </main>
+    <dialog>
+      <div class="row">
+        <h2 id="heading"></h2>
+        <button id="close" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div id="body"></div>
+      <div id="actions"></div>
+    </dialog>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
