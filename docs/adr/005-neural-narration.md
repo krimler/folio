@@ -13,3 +13,7 @@ Use the full-precision model to avoid quantization loss. The trade-off is a larg
 New sessions start with The Visionary, a female voice available without the optional local helper. A two-position slider selects the last active preset in each group for this tab. Each group contains three original synthetic voices. The narrator chooser still exposes all six previews and the device fallback.
 
 Synthesize adjacent short sentences from the same paragraph together. Prefer clause boundaries for longer text. Retain sentence offsets for navigation and highlighting. Trim excess leading and trailing silence while preserving quiet margins and internal pauses. Synthesis can still take longer than playback on slower devices.
+
+## Hosting
+
+Publish the tested static build to GitHub Pages. PDF rendering and built-in narration run in the visitor's browser. The optional native worker in ADR 006 stays local.

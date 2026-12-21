@@ -1,5 +1,7 @@
 # Folio
 
+[Open Folio](https://krimler.github.io/folio/)
+
 Folio reads a PDF aloud and highlights the current line on the original page. Click a sentence to start there.
 
 To dictate a note, turn on **Hands-free**, say “take a note,” then speak. Say “done” on its own to save the note and resume reading. Each note includes the page number and, when available, the section heading. You can also type.
